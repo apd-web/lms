@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment
+.env
+.env.production
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build
+dist/
+build/
+.next/
+.serverless/
+out/
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+pubsub-debug.log*
+ui-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Backend specific
+backend/.env
+backend/.env.production
+backend/node_modules/
+
+# Frontend specific
+frontend/node_modules/
+frontend/dist/
+frontend/src/App.tsx.new
+
+# Project specific files
+PROMPT.md
+README.md
+
