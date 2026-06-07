@@ -2,7 +2,6 @@ import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -18,10 +17,12 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
-// Initialize App Check
-if (typeof window !== 'undefined' && import.meta.env.VITE_APP_CHECK_SITE_KEY) {
-  initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(import.meta.env.VITE_APP_CHECK_SITE_KEY),
-    isTokenAutoRefreshEnabled: true,
-  });
-}
+// App Check disabled for development mode
+// In production, enable with:
+// import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
+// if (import.meta.env.PROD && import.meta.env.VITE_APP_CHECK_SITE_KEY) {
+//   initializeAppCheck(app, {
+//     provider: new ReCaptchaV3Provider(import.meta.env.VITE_APP_CHECK_SITE_KEY),
+//     isTokenAutoRefreshEnabled: true,
+//   });
+// }

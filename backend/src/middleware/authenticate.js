@@ -30,19 +30,41 @@ function getAppCheckToken(request) {
 }
 
 export function authenticateRequest(request, _response, next) {
-  Promise.all([
-    getAuth(admin).verifyIdToken(getBearerToken(request)),
-    admin.appCheck().verifyToken(getAppCheckToken(request)),
-  ])
-    .then(([decodedToken, appCheckToken]) => {
-      request.authContext = {
-        uid: decodedToken.uid,
-        claims: decodedToken,
-        appCheckToken,
-      };
-      next();
-    })
-    .catch((error) => {
-      next(error instanceof HttpError ? error : new HttpError(401, 'Unauthorized'));
-    });
+  const idTokenPromise = getAuth(admin).verifyIdToken(getBearerToken(request));
+  
+  // Skip App Check validation for localhost/development
+  const isLocalhost = request.hostname === 'localhost' || request.hostname === '127.0.0.1';
+  
+  if (isLocalhost) {
+    // Development mode: only verify ID token
+    idTokenPromise
+      .then((decodedToken) => {
+        request.authContext = {
+          uid: decodedToken.uid,
+          claims: decodedToken,
+          appCheckToken: null,
+        };
+        next();
+      })
+      .catch((error) => {
+        next(error instanceof HttpError ? error : new HttpError(401, 'Unauthorized'));
+      });
+  } else {
+    // Production mode: verify both ID token and App Check token
+    Promise.all([
+      idTokenPromise,
+      admin.appCheck().verifyToken(getAppCheckToken(request)),
+    ])
+      .then(([decodedToken, appCheckToken]) => {
+        request.authContext = {
+          uid: decodedToken.uid,
+          claims: decodedToken,
+          appCheckToken,
+        };
+        next();
+      })
+      .catch((error) => {
+        next(error instanceof HttpError ? error : new HttpError(401, 'Unauthorized'));
+      });
+  }
 }
